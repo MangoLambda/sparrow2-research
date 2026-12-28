@@ -411,7 +411,7 @@
         </register>
         <register>
           <name>PLL3_L1C_CTRL</name>
-          <description>PMU_AFE_HANDSHAKE (247 MHz AFE PLL handshake; bit24 enable, bit31 lock 0-&gt;1 post bringup)</description>
+          <description>PMU_AFE_HANDSHAKE (247 MHz AFE PLL handshake; bit24 enable, bit31 lock 0-&gt;1 post bringup; [own_hw_probe_g3_1300 + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x28</addressOffset>
           <size>32</size>
           <access>read-write</access>
@@ -542,7 +542,7 @@
     </peripheral>
     <peripheral>
       <name>PINMUX</name>
-      <description>[hardware_measured] [LK,L1C] Pad/Pinmux controller (4 B/pin; +0x4C + 4*(32*bank+pin))</description>
+      <description>[hardware_measured] [LK,L1C] Pad/Pinmux controller (4 B/pin; +0x4C + 4*(32*bank+pin)). DUMP Ch1 pin-out mode (cfg[2]==0) writes 0x40060 to 0x4000504C..B4 skipping 0x5084/5088 (l1c_seg1 0x7301E2FC); RF/FEM GPIO pinmux writes 0x10060 to 0x400050D0..148 &amp; 0x400051B8..1D8 (l1c_seg1 0x7301872C) [own_disasm_g3_1300].</description>
       <groupName>AON</groupName>
       <baseAddress>0x40005000</baseAddress>
       <addressBlock>
@@ -1272,28 +1272,28 @@
         </register>
         <register>
           <name>GLB_BIAS_200</name>
-          <description>Global AFE bias/clock gate 0 (write 0x0001; community_verified)</description>
+          <description>Global AFE bias/clock gate 0 (write 0x0001; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x200</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>GLB_BIAS_204</name>
-          <description>Global AFE bias/clock gate 1 (write 0x0008; community_verified)</description>
+          <description>Global AFE bias/clock gate 1 (write 0x0008; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x204</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RX_ADC0_BASE</name>
-          <description>4x RX ADC sub-blocks (0x48059000..0x480593FF, stride 0x100; community_verified)</description>
+          <description>4x RX ADC sub-blocks (0x48059000..0x480593FF, stride 0x100; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x1000</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>TX_DAC0_BASE</name>
-          <description>4x TX DAC sub-blocks (0x48059400..0x480597FF, stride 0x100; community_verified)</description>
+          <description>4x TX DAC sub-blocks (0x48059400..0x480597FF, stride 0x100; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x1400</addressOffset>
           <size>32</size>
           <access>read-write</access>
@@ -1637,14 +1637,14 @@
         </register>
         <register>
           <name>RXDFE_LANE_RST0</name>
-          <description>Per-lane RXDFE reset pulse 0 (1 &lt;&lt; (hw_lane + 1); faults on boot-core read; community_verified)</description>
+          <description>Per-lane RXDFE reset pulse 0 (1 &lt;&lt; (hw_lane + 1); faults on boot-core read; [own_hw_probe_g3_1300 fault + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0xF0</addressOffset>
           <size>32</size>
           <access>write-only</access>
         </register>
         <register>
           <name>RXDFE_LANE_RST1</name>
-          <description>Per-lane RXDFE reset pulse 1 (1 &lt;&lt; (hw_lane + 1); faults on boot-core read; community_verified)</description>
+          <description>Per-lane RXDFE reset pulse 1 (1 &lt;&lt; (hw_lane + 1); faults on boot-core read; [own_hw_probe_g3_1300 fault + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0xF4</addressOffset>
           <size>32</size>
           <access>write-only</access>
@@ -2272,56 +2272,56 @@
         </register>
         <register>
           <name>PIN_BITMAP_1</name>
-          <description>RF GPIO bank 1 (n=8..15)</description>
+          <description>RF GPIO bank 1 (n=8..15; Band-4 FEM LNA table @ 0x20000130: 0x4B=all 4 ON {0x08,0x40,0x01,0x02}, 0xD8=all 4 BYPASS {0x18,0xC0,0x00,0x00}; [own_disasm_g3_1300 + ref: OpenOFDM/earlynerd &amp; fpvOS])</description>
           <addressOffset>0x814</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>HB_PINS_BITMAP</name>
-          <description>RF GPIO bank 2 (n=16..23; L+1165C/11684 bitops match community HB_PINS 0x5200C818)</description>
+          <description>RF GPIO bank 2 (n=16..23; L+1165C/11684 bitops match HB_PINS 0x5200C818; [own_disasm_g3_1300 + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x818</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RF_GPIO_82C</name>
-          <description>Active RF GPIO config (live stock reference 0xF0; community_verified)</description>
+          <description>Active RF GPIO config (live stock reference 0xF0; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x82C</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RF_GPIO_834</name>
-          <description>Active RF GPIO config (live stock reference 0x0C; community_verified)</description>
+          <description>Active RF GPIO config (live stock reference 0x0C; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x834</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RF_GPIO_838</name>
-          <description>Active RF GPIO config (live stock reference 0x00; community_verified)</description>
+          <description>Active RF GPIO config (live stock reference 0x00; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x838</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RF_GPIO_868</name>
-          <description>RF GPIO init clear register 0 (community_verified)</description>
+          <description>RF GPIO init clear register 0 ([own_disasm_g3_1300 l1c_bllk+0x11910 + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x868</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RF_GPIO_86C</name>
-          <description>RF GPIO init clear register 1 (community_verified)</description>
+          <description>RF GPIO init clear register 1 ([ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x86C</addressOffset>
           <size>32</size>
           <access>read-write</access>
         </register>
         <register>
           <name>RF_GPIO_870</name>
-          <description>RF GPIO init clear register 2 (community_verified)</description>
+          <description>RF GPIO init clear register 2 ([ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x870</addressOffset>
           <size>32</size>
           <access>read-write</access>
@@ -2342,7 +2342,7 @@
         </register>
         <register>
           <name>RFC_CTL_C18</name>
-          <description>RFC init control register cleared to 0 (community_verified)</description>
+          <description>RFC init control register cleared to 0 ([own_disasm_g3_1300 l1c_bllk+0x11658 + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0xC18</addressOffset>
           <size>32</size>
           <access>read-write</access>
@@ -2356,7 +2356,7 @@
         </register>
         <register>
           <name>RFC_CTL_C38</name>
-          <description>RFC init control register cleared to 0 (community_verified)</description>
+          <description>RFC init control register cleared to 0 ([own_disasm_g3_1300 l1c_bllk+0x1164C + ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0xC38</addressOffset>
           <size>32</size>
           <access>read-write</access>
@@ -2444,7 +2444,7 @@
     </peripheral>
     <peripheral>
       <name>RXDFE0</name>
-      <description>[hardware_measured] [L1C] RXDFE channel 0 (channels 1..3 at 0x52042000..44000; desc[+0x18].bit3 enables ChFIR bypass for 15.36/17/27/30.72 MS/s wideband RX, community_verified)</description>
+      <description>[hardware_measured] [L1C] RXDFE channel 0 (channels 1..3 at 0x52042000..44000; desc[+0x18].bit3 enables ChFIR bypass [ref: OpenOFDM/earlynerd via fpvdangy]; desc[+0x18][12:6] 7-stage decimation mask 0x7C=15.36M/0x7E=30.72M, desc[+0x80] resampler step, desc[+0x8C][5:0]=64/(122.88M/fs)-1 (0x03=7.68M, 0x07=15.36M, 0x0F=30.72M, 0x1F=61.44M) [own_disasm_g3_1300 l1c_bllk 0x15810])</description>
       <groupName>RF_DFE</groupName>
       <baseAddress>0x52041000</baseAddress>
       <addressBlock>
@@ -2600,7 +2600,7 @@
       <registers>
         <register>
           <name>INT_MASK_10</name>
-          <description>Interrupt mask (stock writes 0 to unmask all TXDFE error IRQs; community_verified)</description>
+          <description>Interrupt mask (stock writes 0 to unmask all TXDFE error IRQs; [ref: OpenOFDM/earlynerd via fpvdangy])</description>
           <addressOffset>0x10</addressOffset>
           <size>32</size>
           <access>read-write</access>

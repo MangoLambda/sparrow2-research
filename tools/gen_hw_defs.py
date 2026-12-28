@@ -281,26 +281,43 @@ def render_rfic_h(rfic) -> str:
     for r in rfic["registers_page0"] + rfic["registers_page1"]:
         out.append(f"#define S2_AJU2449_{r['name']}  0x{int(r['offset']):02X}U  /* {r['description']} */\n")
 
-    out.append("\n/* 实测锁定参考频点 / Measured reference lock points (kHz) */\n")
+    out.append("\n/* 标准 FPV 参考频点（零中频 LO）/ Standard FPV reference channels (zero-IF LO, kHz) */\n")
+    for pt in rfic.get("standard_fpv_channels", []):
+        khz = int(round(float(pt["rf_mhz"]) * 1000))
+        out.append(f"#define S2_AJU2449_FREQ_{pt['name']}_KHZ  {khz}UL\n")
+
+    out.append("\n/* 实测锁定参考频点（真实零中频 LO）/ Hardware-measured Probe-8 lock points (zero-IF LO, kHz) */\n")
     for pt in rfic["measured_lock_points"]:
         khz = int(round(float(pt["rf_mhz"]) * 1000))
         out.append(f"#define S2_AJU2449_FREQ_{pt['name']}_KHZ  {khz}UL\n")
 
     out.append(
         "\n/*\n"
-        " * 按固件 S+0x2340 真实 52 MHz / +64 / 2^21 / +10 MHz 低中频公式计算 Page 0 0x04..0x07 寄存器。\n"
-        " * Compute AJU2449 Page 0 divider bytes 0x04..0x07 from RF frequency in kHz.\n"
-        " * 注: 使用全整数四舍五入运算，与固件定点倒数常数 0x0142A386/0x5298 频率偏差 < 1 kHz。\n"
+        " * 按固件 l1c_seg1 0x7301A340 真实 52 MHz / +64 / 2^21 零中频公式计算 Page 0 0x04..0x07 寄存器。\n"
+        " * Compute AJU2449 Page 0 divider bytes 0x04..0x07 from zero-IF LO frequency in kHz.\n"
+        " * 注: 零中频 VCO = LO（2.4G 为 2*LO）。固件内 0x7301A38C (subs r0, #10) 与 0x7301A354 (+10 MHz)\n"
+        " *     互为无符号偏置抵消（净 IF = 0 MHz）；使用固件 Q40 定点倒数常数 0x0142A386 / 0x5298\n"
+        " *     可逐字节复现原厂表项（如 5800 MHz -> 07 3B 44 2F、开机默认 5786.5 MHz -> 41 EC 20 2F）。\n"
         " */\n"
-        "static inline void s2_aju2449_calc_pll(uint32_t rf_khz, int is_2g4, uint8_t out_regs[4]) {\n"
-        "    uint64_t f_vco_khz = (uint64_t)(rf_khz + 10000UL) * (is_2g4 ? 2ULL : 1ULL);\n"
-        "    uint64_t q21 = ((f_vco_khz << 21) + 26000ULL) / 52000ULL;\n"
-        "    uint32_t n_int_reg = (uint32_t)(q21 >> 21) - 64U;\n"
-        "    uint32_t n_frac = ((uint32_t)(q21 & 0x1FFFFFUL)) | 1U;\n"
-        "    out_regs[0] = (uint8_t)(n_frac & 0xFFU);                                       /* reg 0x04: Nfrac[7:0] */\n"
-        "    out_regs[1] = (uint8_t)((n_frac >> 8) & 0xFFU);                                /* reg 0x05: Nfrac[15:8] */\n"
+        "static inline void s2_aju2449_calc_pll(uint32_t lo_khz, int is_2g4, uint8_t out_regs[4]) {\n"
+        "    uint64_t f_lo_m10_khz = (uint64_t)(lo_khz - 10000UL) * (is_2g4 ? 2ULL : 1ULL);\n"
+        "    uint64_t f_bias_hz    = 10000000ULL * (is_2g4 ? 2ULL : 1ULL);\n"
+        "    uint64_t prod1        = f_lo_m10_khz * 0x0142A386ULL;\n"
+        "    uint32_t r0           = (uint32_t)(prod1 >> 32);\n"
+        "    uint32_t n_int_reg    = (r0 >> 8) - 64U;\n"
+        "    uint64_t rem64        = prod1 - (((uint64_t)(n_int_reg + 64U) << 8) << 32);\n"
+        "    uint32_t frac1        = (uint32_t)(rem64 >> 19);\n"
+        "    uint32_t frac2        = (uint32_t)((f_bias_hz * 0x5298ULL) >> 19);\n"
+        "    uint32_t n_frac       = frac1 + frac2;\n"
+        "    while (n_frac > 0x200000UL) {\n"
+        "        n_int_reg += 1U;\n"
+        "        n_frac -= 0x200000UL;\n"
+        "    }\n"
+        "    n_frac |= 1U;\n"
+        "    out_regs[0] = (uint8_t)(n_frac & 0xFFU);                                               /* reg 0x04: Nfrac[7:0] */\n"
+        "    out_regs[1] = (uint8_t)((n_frac >> 8) & 0xFFU);                                        /* reg 0x05: Nfrac[15:8] */\n"
         "    out_regs[2] = (uint8_t)((((n_frac >> 16) & 0x1FU) << 2) | ((n_int_reg >> 8) & 0x03U)); /* reg 0x06 */\n"
-        "    out_regs[3] = (uint8_t)(n_int_reg & 0xFFU);                                    /* reg 0x07: Nint_reg[7:0] */\n"
+        "    out_regs[3] = (uint8_t)(n_int_reg & 0xFFU);                                            /* reg 0x07: Nint_reg[7:0] */\n"
         "}\n\n"
     )
     out.append("#endif /* S2_RFIC_AJU2449_H */\n")

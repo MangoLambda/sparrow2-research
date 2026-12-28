@@ -51,15 +51,21 @@ jobs:
           #include <stdio.h>
           #include "sparrow2/sparrow2.h"
 
-          static void check_freq(uint32_t rf_khz, int is_2g4, uint32_t expected_nint_reg) {
+          static void check_freq(uint32_t lo_khz, int is_2g4, uint32_t expected_nint_reg) {
               uint8_t r[4];
-              s2_aju2449_calc_pll(rf_khz, is_2g4, r);
+              s2_aju2449_calc_pll(lo_khz, is_2g4, r);
               uint32_t n_int_reg = ((uint32_t)(r[2] & 0x03U) << 8) | r[3];
               uint32_t n_frac = ((uint32_t)(r[2] >> 2) << 16) | ((uint32_t)r[1] << 8) | r[0];
               assert(n_int_reg == expected_nint_reg);
               double f_vco = 52000.0 * ((double)(n_int_reg + 64U) + (double)n_frac / (double)(1U << 21));
-              double f_rf = (is_2g4 ? f_vco / 2.0 : f_vco) - 10000.0;
-              assert(fabs(f_rf - (double)rf_khz) < 1.0);
+              double f_lo = is_2g4 ? f_vco / 2.0 : f_vco;
+              assert(fabs(f_lo - (double)lo_khz) < 1.0);
+          }
+
+          static void check_bytes(uint32_t lo_khz, int is_2g4, uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3) {
+              uint8_t r[4];
+              s2_aju2449_calc_pll(lo_khz, is_2g4, r);
+              assert(r[0] == b0 && r[1] == b1 && r[2] == b2 && r[3] == b3);
           }
 
           int main(void) {
@@ -79,11 +85,18 @@ jobs:
               assert(S2_DSP_L1OS_TASK0_VAL == 0x00003E92UL);
               assert(S2_RFC_GATE_RX(0xFU, 40U) == 0x383C0028UL);
               assert(S2_RFC_TXDFE_START(1U, 0x0A8CU) == 0x30050A8CUL);
-              check_freq(5776500U, 0, 0x2FU);
-              check_freq(5658000U, 0, 0x2DU);
+              assert(S2_AJU2449_FREQ_FPV_R8_KHZ == 5917000UL);
+              check_freq(5786500U, 0, 0x2FU);
+              check_freq(5658000U, 0, 0x2CU);
               check_freq(5800000U, 0, 0x2FU);
-              check_freq(5865000U, 0, 0x30U);
+              check_freq(5917000U, 0, 0x31U);
               check_freq(2451500U, 1, 0x1EU);
+              check_bytes(5800000U, 0, 0x07, 0x3B, 0x44, 0x2F);
+              check_bytes(5786500U, 0, 0x41, 0xEC, 0x20, 0x2F);
+              check_bytes(5668000U, 0, 0xF3, 0xFF, 0x7C, 0x2C);
+              check_bytes(5810000U, 0, 0x69, 0x62, 0x5C, 0x2F);
+              check_bytes(5875000U, 0, 0x69, 0x62, 0x7C, 0x30);
+              check_bytes(2461500U, 1, 0xC3, 0x89, 0x54, 0x1E);
               printf("C99 header & PLL check PASS\n");
               return 0;
           }

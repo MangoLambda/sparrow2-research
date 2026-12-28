@@ -1766,54 +1766,6 @@
     "transformations": []
   },
   {
-    "source": "_snapshots/01.00.1300_20261203/za530_pro_fw/root_common/bootarea.img",
-    "repository": "_snapshots/01.00.1300_20261203/za530_pro_fw/root_common/bootarea.img",
-    "source_sha256": "d2d6bbc6341962c3ee36be9eb47b9f8073bdc1f229b96bf026c31764cb6f4b8c",
-    "export_sha256": "d2d6bbc6341962c3ee36be9eb47b9f8073bdc1f229b96bf026c31764cb6f4b8c",
-    "bytes": 131072,
-    "transformations": []
-  },
-  {
-    "source": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/ap.img",
-    "repository": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/ap.img",
-    "source_sha256": "59c3ef0eca0274e4bb0573c4e553a64a77c918a858d8d8ceb0ecfedf7739c078",
-    "export_sha256": "59c3ef0eca0274e4bb0573c4e553a64a77c918a858d8d8ceb0ecfedf7739c078",
-    "bytes": 326048,
-    "transformations": []
-  },
-  {
-    "source": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/cp.img",
-    "repository": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/cp.img",
-    "source_sha256": "7bb2ac6a146c8da7e2c7691a0fead0079d95740845e9c5cfad8137f9f81fb83b",
-    "export_sha256": "7bb2ac6a146c8da7e2c7691a0fead0079d95740845e9c5cfad8137f9f81fb83b",
-    "bytes": 440960,
-    "transformations": []
-  },
-  {
-    "source": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/l1c.img",
-    "repository": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/l1c.img",
-    "source_sha256": "058d4058985046bc070e5c8862d8502ac875d1c53d3c46d82f8460f145cdafc7",
-    "export_sha256": "058d4058985046bc070e5c8862d8502ac875d1c53d3c46d82f8460f145cdafc7",
-    "bytes": 618464,
-    "transformations": []
-  },
-  {
-    "source": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/dsp.img",
-    "repository": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/dsp.img",
-    "source_sha256": "3ada623ab03914382d00364b7e657b35239a7343fff7e8409fb27f575d97aede",
-    "export_sha256": "3ada623ab03914382d00364b7e657b35239a7343fff7e8409fb27f575d97aede",
-    "bytes": 245408,
-    "transformations": []
-  },
-  {
-    "source": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/scp.img",
-    "repository": "_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/scp.img",
-    "source_sha256": "baca472522e14831e13093337ad2d8f71709bfe0750c90df27ad503598d20ffa",
-    "export_sha256": "baca472522e14831e13093337ad2d8f71709bfe0750c90df27ad503598d20ffa",
-    "bytes": 46816,
-    "transformations": []
-  },
-  {
     "source": "helmd-cases/2026-12-07-从-DJI-Goggles-3-e3t_zv902-导出-Sparrow2-射频-die-的固件/repo/OpenDJI/sdr/sparrow2_lk_dump.py",
     "repository": "cases/g3-s2-20261207/repo/OpenDJI/sdr/sparrow2_lk_dump.py",
     "source_sha256": "6acd6ae5d0b83e932324ad8076850406b75251f5e453d3f05f3fba7720cd90b9",

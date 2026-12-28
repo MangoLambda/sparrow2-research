@@ -22,16 +22,18 @@ RAM清单版本：`e3t_zv902 / 10.00.59.40`。下表原始bin无变换；九段�
 
 [manifest.json](../cases/g3-s2-20261207/artifacts/g3_s2_final/manifest.json) 自身SHA256=`94b13c7e1943266e1df38edbffbfe649f538931cf106ec357415a283510f0a75`；无独立外部期望值。
 
-## 库存容器
+## 库存容器（已从公开仓库移除二进制，仅保留校验元数据）
+
+> 说明：为避免公开分发厂商原厂固件镜像，`_snapshots/01.00.1300_20261203/` 下的 6 个 `IM*H` 容器已移出公开仓库，仅保留路径、长度与 SHA-256 供本地对照校验（详见 [NOTICE](../NOTICE)）。
 
 | 原始容器 | 长度 | SHA-256 |
 |---|---|---|
-| [bootarea](../_snapshots/01.00.1300_20261203/za530_pro_fw/root_common/bootarea.img) | 131072 | `d2d6bbc6341962c3ee36be9eb47b9f8073bdc1f229b96bf026c31764cb6f4b8c` |
-| [ap](../_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/ap.img) | 326048 | `59c3ef0eca0274e4bb0573c4e553a64a77c918a858d8d8ceb0ecfedf7739c078` |
-| [cp](../_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/cp.img) | 440960 | `7bb2ac6a146c8da7e2c7691a0fead0079d95740845e9c5cfad8137f9f81fb83b` |
-| [l1c](../_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/l1c.img) | 618464 | `058d4058985046bc070e5c8862d8502ac875d1c53d3c46d82f8460f145cdafc7` |
-| [dsp](../_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/dsp.img) | 245408 | `3ada623ab03914382d00364b7e657b35239a7343fff7e8409fb27f575d97aede` |
-| [scp](../_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/scp.img) | 46816 | `baca472522e14831e13093337ad2d8f71709bfe0750c90df27ad503598d20ffa` |
+| `_snapshots/01.00.1300_20261203/za530_pro_fw/root_common/bootarea.img` | 131072 | `d2d6bbc6341962c3ee36be9eb47b9f8073bdc1f229b96bf026c31764cb6f4b8c` |
+| `_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/ap.img` | 326048 | `59c3ef0eca0274e4bb0573c4e553a64a77c918a858d8d8ceb0ecfedf7739c078` |
+| `_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/cp.img` | 440960 | `7bb2ac6a146c8da7e2c7691a0fead0079d95740845e9c5cfad8137f9f81fb83b` |
+| `_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/l1c.img` | 618464 | `058d4058985046bc070e5c8862d8502ac875d1c53d3c46d82f8460f145cdafc7` |
+| `_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/dsp.img` | 245408 | `3ada623ab03914382d00364b7e657b35239a7343fff7e8409fb27f575d97aede` |
+| `_snapshots/01.00.1300_20261203/za530_pro_fw/za530_pro/scp.img` | 46816 | `baca472522e14831e13093337ad2d8f71709bfe0750c90df27ad503598d20ffa` |
 
 ## 报告与函数
 

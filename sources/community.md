@@ -17,7 +17,7 @@
 - [逐主题本机对照](2026-12-08/crosscheck.md)：启动、核/RTOS/工具链、scatter、内存/ICC、DMA、DSP装载、时钟电源。
 - [本轮本机字节结果](../cases/g3-s2-20261207/analysis/dsp-followup/dump-command-parameters.md)：0x82配置入口、参数与完成描述。
 
-原始API/讨论/文件patch与选定源文件保存为[OpenDJI归档](2026-12-08/opendji/opendji-source-audit-2026-12-08.tar.gz)、[free-visor归档](2026-12-08/free-visor/free-visor-source-audit-2026-12-08.tar.gz)，各自archive_manifest.json和.sha256可验证。归档中的采集器/部署脚本只作来源阅读，未执行。
+第三方原始 API/源码归档压缩包（`opendji-source-audit-2026-12-08.tar.gz`、`free-visor-source-audit-2026-12-08.tar.gz`，其中后者含 `GPL-3.0-or-later` `sim/` 快照）已为许可证合规从公开仓库移出，详见 [NOTICE](../NOTICE) 与 [CREDITS.md](../CREDITS.md)。各审计目录保留原创文字报告（`REPORT.md`）、清单（`inventory.json`）及固定上游仓库/commit 链接；原归档中的采集器/部署脚本只作来源阅读，未执行。
 
 ## 现阶段可接受的结论
 

@@ -12,9 +12,17 @@ m=json.loads((case/'artifacts/g3_s2_final/manifest.json').read_text())
 for r in m['regions']:
  f=case/'artifacts/g3_s2_final'/(r['region']+'.bin');b=f.read_bytes()
  assert len(b)==r['len'] and digest(b)==r['sha256'],f
-for r in json.loads((case/'analysis/dsp-container-data/containers.json').read_text()):
- b=(root/r['path']).read_bytes();assert digest(b)==r['sha256'],r['path']
- h=r['imh_offset'];s=r['payload_file_offset'];assert hashlib.sha256(b[s:s+r['payload_size']]).digest()==b[h+0xa0:h+0xc0]
+containers=json.loads((case/'analysis/dsp-container-data/containers.json').read_text())
+assert len(containers)==6,len(containers)
+verified_containers=0
+for r in containers:
+ assert re.fullmatch(r'[0-9a-f]{64}',r['sha256']),r['path']
+ assert r['payload_size']>0,r['path']
+ fp=root/r['path']
+ if fp.is_file():
+  b=fp.read_bytes();assert digest(b)==r['sha256'],r['path']
+  h=r['imh_offset'];s=r['payload_file_offset'];assert hashlib.sha256(b[s:s+r['payload_size']]).digest()==b[h+0xa0:h+0xc0]
+  verified_containers+=1
 for core in ['cp','l1c']:
  d=case/'analysis/cores'/f'{core}_scatter'
  for r in json.loads((d/'manifest.json').read_text()):
@@ -49,7 +57,7 @@ rows=list(csv.DictReader((case/'analysis/functions.csv').open()));assert len(row
 for r in rows:assert int(r['地址'],16)%2==0 and int(r['装载VA'],16)%2==0,r
 em=json.loads((case/'analysis/dsp-followup/writers/write-emulation.json').read_text())
 print('PASS stable source mappings:',count)
-print('PASS RAM length+SHA256: 9; original containers+payload digest: 6')
+print('PASS RAM length+SHA256: 9; container metadata: 6 (stock .img excluded from public repo; local verified:',verified_containers,')')
 print('PASS derived scatter output identities; function baseline 152 entries')
 print('PASS local Markdown links:',links,'; text shards:',len(parts),'from',len(sources),'large files')
 print('PASS database/cache/symlink/oversize exclusions and credential-pattern scan:',len(paths),'files')

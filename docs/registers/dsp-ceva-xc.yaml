@@ -1,9 +1,14 @@
 # Sparrow2 (S2) CEVA-X/XC 基带 DSP 架构、CPM DMA 与统一基带时钟定义
 # Clean-room hardware specification for Sparrow2 CEVA-XC DSP, CPM registers, and RFC strobe opcodes
-# 基线 / Baseline: 01.00.1300 / 10.00.59.40 (+ community silicon-verified specs 2026-12)
+# 基线 / Baseline: 01.00.1300 / 10.00.59.40
+# 来源 / Provenance:
+#   - baseband_tick_hz / l1os_task0_entry_ptr: own_disasm_g3_1300 (l1c_bllk 0x15AA8, +0x47538/3C; dsp rec[58]) + ref: OpenOFDM/earlynerd
+#   - cpm_registers / ddma_flags / rfc_dfe_strobe_opcodes: ref: OpenOFDM/earlynerd (via fpvdangy/dji-goggles-3-dangy-ofdm)
+#   - memories / vector_units: ref: E420Z/Dji-N3-G3-ceva-x-dsp-sdk-asm-dsm
 
 dsp_family: CEVA-X/XC class
 evidence: static_verified
+provenance: "own_disasm_g3_1300 + ref: OpenOFDM/earlynerd & E420Z/Dji-N3-G3-ceva-x-dsp-sdk-asm-dsm"
 baseband_tick_hz: 122880000
 baseband_ticks_per_ms: 122880
 

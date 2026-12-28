@@ -36,27 +36,45 @@
 #define S2_AJU2449_P1_BAND_58  0x58U  /* Band configuration word 4 (compatible config 0x3C) */
 #define S2_AJU2449_P1_PROBE_5C  0x5CU  /* SPI multi-page verification anchor (Page 0=0x00 vs Page 1 0x5C=0xBB, mirrored at 0x1C) */
 
-/* 实测锁定参考频点 / Measured reference lock points (kHz) */
-#define S2_AJU2449_FREQ_BOOT_DEFAULT_BAND4_KHZ  5776500UL
+/* 标准 FPV 参考频点（零中频 LO）/ Standard FPV reference channels (zero-IF LO, kHz) */
 #define S2_AJU2449_FREQ_FPV_R1_KHZ  5658000UL
 #define S2_AJU2449_FREQ_FPV_F4_KHZ  5800000UL
-#define S2_AJU2449_FREQ_FPV_R8_KHZ  5865000UL
+#define S2_AJU2449_FREQ_FPV_R8_KHZ  5917000UL
 #define S2_AJU2449_FREQ_ISM_2G4_KHZ  2451500UL
 
+/* 实测锁定参考频点（真实零中频 LO）/ Hardware-measured Probe-8 lock points (zero-IF LO, kHz) */
+#define S2_AJU2449_FREQ_BOOT_DEFAULT_BAND4_KHZ  5786500UL
+#define S2_AJU2449_FREQ_PROBE_5668_KHZ  5668000UL
+#define S2_AJU2449_FREQ_PROBE_5810_KHZ  5810000UL
+#define S2_AJU2449_FREQ_PROBE_5875_KHZ  5875000UL
+#define S2_AJU2449_FREQ_PROBE_2461P5_KHZ  2461500UL
+
 /*
- * 按固件 S+0x2340 真实 52 MHz / +64 / 2^21 / +10 MHz 低中频公式计算 Page 0 0x04..0x07 寄存器。
- * Compute AJU2449 Page 0 divider bytes 0x04..0x07 from RF frequency in kHz.
- * 注: 使用全整数四舍五入运算，与固件定点倒数常数 0x0142A386/0x5298 频率偏差 < 1 kHz。
+ * 按固件 l1c_seg1 0x7301A340 真实 52 MHz / +64 / 2^21 零中频公式计算 Page 0 0x04..0x07 寄存器。
+ * Compute AJU2449 Page 0 divider bytes 0x04..0x07 from zero-IF LO frequency in kHz.
+ * 注: 零中频 VCO = LO（2.4G 为 2*LO）。固件内 0x7301A38C (subs r0, #10) 与 0x7301A354 (+10 MHz)
+ *     互为无符号偏置抵消（净 IF = 0 MHz）；使用固件 Q40 定点倒数常数 0x0142A386 / 0x5298
+ *     可逐字节复现原厂表项（如 5800 MHz -> 07 3B 44 2F、开机默认 5786.5 MHz -> 41 EC 20 2F）。
  */
-static inline void s2_aju2449_calc_pll(uint32_t rf_khz, int is_2g4, uint8_t out_regs[4]) {
-    uint64_t f_vco_khz = (uint64_t)(rf_khz + 10000UL) * (is_2g4 ? 2ULL : 1ULL);
-    uint64_t q21 = ((f_vco_khz << 21) + 26000ULL) / 52000ULL;
-    uint32_t n_int_reg = (uint32_t)(q21 >> 21) - 64U;
-    uint32_t n_frac = ((uint32_t)(q21 & 0x1FFFFFUL)) | 1U;
-    out_regs[0] = (uint8_t)(n_frac & 0xFFU);                                       /* reg 0x04: Nfrac[7:0] */
-    out_regs[1] = (uint8_t)((n_frac >> 8) & 0xFFU);                                /* reg 0x05: Nfrac[15:8] */
+static inline void s2_aju2449_calc_pll(uint32_t lo_khz, int is_2g4, uint8_t out_regs[4]) {
+    uint64_t f_lo_m10_khz = (uint64_t)(lo_khz - 10000UL) * (is_2g4 ? 2ULL : 1ULL);
+    uint64_t f_bias_hz    = 10000000ULL * (is_2g4 ? 2ULL : 1ULL);
+    uint64_t prod1        = f_lo_m10_khz * 0x0142A386ULL;
+    uint32_t r0           = (uint32_t)(prod1 >> 32);
+    uint32_t n_int_reg    = (r0 >> 8) - 64U;
+    uint64_t rem64        = prod1 - (((uint64_t)(n_int_reg + 64U) << 8) << 32);
+    uint32_t frac1        = (uint32_t)(rem64 >> 19);
+    uint32_t frac2        = (uint32_t)((f_bias_hz * 0x5298ULL) >> 19);
+    uint32_t n_frac       = frac1 + frac2;
+    while (n_frac > 0x200000UL) {
+        n_int_reg += 1U;
+        n_frac -= 0x200000UL;
+    }
+    n_frac |= 1U;
+    out_regs[0] = (uint8_t)(n_frac & 0xFFU);                                               /* reg 0x04: Nfrac[7:0] */
+    out_regs[1] = (uint8_t)((n_frac >> 8) & 0xFFU);                                        /* reg 0x05: Nfrac[15:8] */
     out_regs[2] = (uint8_t)((((n_frac >> 16) & 0x1FU) << 2) | ((n_int_reg >> 8) & 0x03U)); /* reg 0x06 */
-    out_regs[3] = (uint8_t)(n_int_reg & 0xFFU);                                    /* reg 0x07: Nint_reg[7:0] */
+    out_regs[3] = (uint8_t)(n_int_reg & 0xFFU);                                            /* reg 0x07: Nint_reg[7:0] */
 }
 
 #endif /* S2_RFIC_AJU2449_H */

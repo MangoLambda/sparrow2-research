@@ -1,8 +1,11 @@
-# Sparrow2 跨固件符号映射：Goggles 3 01.00.1300 (10.00.59.40) vs 01.00.1600 (tinkerglass PR #84 参考)
-# Cross-firmware symbol anchor matrix (Baseline 01.00.1300 verified vs 01.00.1600 community lead)
+# Sparrow2 跨固件符号映射：Goggles 3 01.00.1300 (10.00.59.40) vs 01.00.1600
+# Cross-firmware symbol anchor matrix
+# Provenance:
+#   - addr_1300 / value_1300: own_disasm_g3_1300 / own_hw_probe_g3_1300
+#   - addr_1600 / value_1600: ref: tinkerglass-org/tinkerglass-mod-analog (PR #84), LAP87/OpenDJI, fpvdangy/dji-goggles-3-dangy-ofdm
 
 target_pair: "01.00.1300 <-> 01.00.1600"
-note: "01.00.1300 addresses are verified directly on the 9-segment baseline; 01.00.1600 values are community reference leads."
+note: "01.00.1300 addresses are verified directly on the 9-segment baseline [own_disasm_g3_1300]; 01.00.1600 values are community reference leads (credited in CREDITS.md)."
 
 ap_symbols:
   - symbol: START_SLOT

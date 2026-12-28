@@ -1,29 +1,32 @@
 # Sparrow2 (S2) 外部射频芯片 AJU2449 寄存器模型与锁相公式定义
 # External dual RFIC (AJU2449 on SPI port 0 / port 1) register map and 52 MHz PLL math
 # 基线 / Baseline: 01.00.1300 / 10.00.59.40
+# 来源 / Provenance: own_hw_probe_g3_1300 + own_disasm_g3_1300 (zero-IF & R8 bugfixes reviewed by fpvdangy)
 
 device: AJU2449
 spi_ports: [0, 1]
 evidence: hardware_measured
+provenance: "own_hw_probe_g3_1300 + own_disasm_g3_1300"
 description: Dual external RF transceivers attached to S2 direct SPI ports 0 and 1 (ports 2/3 unused).
 
 pll_formula:
   f_ref_mhz: 52
-  f_if_mhz: 10
+  f_if_mhz: 0
   n_int_offset: 64
   frac_bits: 21
   frac_lsb_force_one: true
   firmware_recip_constants:
     recip_52000_q40: 0x0142A386
     recip_52mhz_q40_hi: 0x5298
+  note: "Zero-IF (VCO = LO for 5.8 GHz, VCO = 2 * LO for 2.4 GHz). In G3 01.00.1300 l1c_seg1 0x7301A340, 0x7301A38C (subs r0, #10) subtracts 10 * 1000 kHz = 10 MHz and 0x7301A354 adds +10,000,000 Hz to r1 so signed fine-tuning offsets down to -10 MHz stay non-negative in unsigned umull; net IF = 0 MHz (bug caught by fpvdangy)."
   bands:
     band_5g8:
       vco_multiplier: 1
-      equation: "f_VCO = f_RF + 10 MHz"
+      equation: "f_VCO = f_LO"
       evidence: hardware_measured
     band_2g4:
       vco_multiplier: 2
-      equation: "f_VCO = 2 * (f_RF + 10 MHz)"
+      equation: "f_VCO = 2 * f_LO"
       evidence: hardware_measured
   lock_sequence:
     - "Write Page 0 reg 0x00 = 0x00"
@@ -122,7 +125,7 @@ wideband_and_tx_leads:
   rx_lpf_bw5_stock_mult: 0x0002127F
   rx_lpf_bw5_wide_mult: 0x00014000
   rx_lpf_wide_cap: 0x74
-  note: "Stock multiplier 0x0002127F verified in 01.00.1300 l1c_bllk+0x12690 & l1c_seg1+0x349C; community wideband ~33 MHz LPF uses 0x00014000/cap=0x74"
+  note: "Stock multiplier 0x0002127F verified in 01.00.1300 l1c_bllk+0x12690 & l1c_seg1+0x349C [own_disasm_g3_1300]; wideband ~33 MHz LPF uses 0x00014000/cap=0x74 [ref: OpenOFDM/earlynerd via fpvdangy]"
   tx_lpf_bw_bank4_reg: 0x77
   tx_gain_bank5_6_regs: [0x25, 0x2D]
 
@@ -182,42 +185,69 @@ registers_page1:
     evidence: hardware_measured
     description: SPI multi-page verification anchor (Page 0=0x00 vs Page 1 0x5C=0xBB, mirrored at 0x1C)
 
+# Standard FPV reference channels (zero-IF LO frequencies; R8 typo 5865 -> 5917 MHz caught by fpvdangy)
+standard_fpv_channels:
+  - name: FPV_R1
+    rf_mhz: 5658.0
+    band: 5g8
+    expected_regs_04_07: [0x8F, 0xD8, 0x64, 0x2C]
+  - name: FPV_F4
+    rf_mhz: 5800.0
+    band: 5g8
+    expected_regs_04_07: [0x07, 0x3B, 0x44, 0x2F]
+    note: "Verified byte-exact against stock firmware & fpvdangy"
+  - name: FPV_R8
+    rf_mhz: 5917.0
+    band: 5g8
+    expected_regs_04_07: [0x05, 0x3B, 0x64, 0x31]
+  - name: ISM_2G4
+    rf_mhz: 2451.5
+    band: 2g4
+    expected_regs_04_07: [0xFF, 0x3A, 0x24, 0x1E]
+
+# Hardware-measured Probe-8 lock points (true zero-IF LO frequencies matching the exact regs_04_07 written on silicon)
 measured_lock_points:
   - name: BOOT_DEFAULT_BAND4
-    rf_mhz: 5776.5
+    rf_mhz: 5786.5
     band: 5g8
     regs_04_07: [0x41, 0xEC, 0x20, 0x2F]
     reg_03: 0xE4
     afc: 4
     evidence: hardware_measured
-  - name: FPV_R1
-    rf_mhz: 5658.0
+    provenance: own_hw_probe_g3_1300
+    note: "Stock G3 01.00.1300 boot default (Band 4 ch 0x0A28 = 5725.5 + 61 MHz)"
+  - name: PROBE_5668
+    rf_mhz: 5668.0
     band: 5g8
     regs_04_07: [0xF3, 0xFF, 0x7C, 0x2C]
     reg_03: 0xE6
     afc: 6
     evidence: hardware_measured
-  - name: FPV_F4
-    rf_mhz: 5800.0
+    provenance: own_hw_probe_g3_1300
+  - name: PROBE_5810
+    rf_mhz: 5810.0
     band: 5g8
     regs_04_07: [0x69, 0x62, 0x5C, 0x2F]
     reg_03: 0xE3
     afc: 3
     evidence: hardware_measured
-  - name: FPV_R8
-    rf_mhz: 5865.0
+    provenance: own_hw_probe_g3_1300
+  - name: PROBE_5875
+    rf_mhz: 5875.0
     band: 5g8
     regs_04_07: [0x69, 0x62, 0x7C, 0x30]
     reg_03: 0xE2
     afc: 2
     evidence: hardware_measured
-  - name: ISM_2G4
-    rf_mhz: 2451.5
+    provenance: own_hw_probe_g3_1300
+  - name: PROBE_2461P5
+    rf_mhz: 2461.5
     band: 2g4
     regs_04_07: [0xC3, 0x89, 0x54, 0x1E]
     reg_03: 0xF4
     afc: 20
     evidence: hardware_measured
+    provenance: own_hw_probe_g3_1300
 
 indirect_12bit_domain:
   page_reg: 0x0FF0
