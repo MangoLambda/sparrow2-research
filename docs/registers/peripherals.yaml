@@ -1518,7 +1518,7 @@ peripherals:
     group: RF_DFE
     cores: [L1C]
     evidence: hardware_measured
-    description: "RXDFE channel 0 (channels 1..3 at 0x52042000..44000; desc[+0x18].bit3 enables ChFIR bypass [ref: OpenOFDM/earlynerd via fpvdangy]; desc[+0x18][12:6] 7-stage decimation mask 0x7C=15.36M/0x7E=30.72M, desc[+0x80] resampler step, desc[+0x8C][5:0]=64/(122.88M/fs)-1 (0x03=7.68M, 0x07=15.36M, 0x0F=30.72M, 0x1F=61.44M) [own_disasm_g3_1300 l1c_bllk 0x15810])"
+    description: "RXDFE channel 0 (channels 1..3 at 0x52042000..44000; desc[+0x18].bit3 enables ChFIR bypass [ref: OpenOFDM/earlynerd via fpvdangy]; desc[+0x18][12:6] 7-stage decimation mask 0x7E=7.68M/0x7C=15.36M/0x78=30.72M/0x70=61.44M (ADC>=200MHz), desc[+0x80] resampler step, desc[+0x8C][5:0]=64/(122.88M/fs)-1 (0x03=7.68M, 0x07=15.36M, 0x0F=30.72M, 0x1F=61.44M) [own_disasm_g3_1300 l1c_bllk 0x15810])"
     registers:
       - name: LIVE_CNT_18
         offset: 0x18
