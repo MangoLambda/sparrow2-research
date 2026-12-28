@@ -3,15 +3,27 @@ from pathlib import Path
 import csv,hashlib,json,re
 root=Path(__file__).resolve().parents[1];case=root/'cases/g3-s2-20261207'
 def digest(b):return hashlib.sha256(b).hexdigest()
-count=0
+count=0;local_mapped_bins=0
 for r in json.loads((root/'materials/source-map.json').read_text()):
- f=root/r['repository'];assert f.is_file(),f
- assert digest(f.read_bytes())==r['export_sha256'],f
+ f=root/r['repository']
+ if r['repository'].endswith(('.bin','.img','.tar.gz')) or r['repository'].startswith('_snapshots/'):
+  assert re.fullmatch(r'[0-9a-f]{64}',r['export_sha256']),r
+  if f.is_file():
+   assert digest(f.read_bytes())==r['export_sha256'],f
+   local_mapped_bins+=1
+ else:
+  assert f.is_file(),f
+  assert digest(f.read_bytes())==r['export_sha256'],f
  count+=1
 m=json.loads((case/'artifacts/g3_s2_final/manifest.json').read_text())
+ram_total=len(m['regions']);ram_local=0
 for r in m['regions']:
- f=case/'artifacts/g3_s2_final'/(r['region']+'.bin');b=f.read_bytes()
- assert len(b)==r['len'] and digest(b)==r['sha256'],f
+ assert re.fullmatch(r'[0-9a-f]{64}',r['sha256']) and r['len']>0,r
+ f=case/'artifacts/g3_s2_final'/(r['region']+'.bin')
+ if f.is_file():
+  b=f.read_bytes()
+  assert len(b)==r['len'] and digest(b)==r['sha256'],f
+  ram_local+=1
 containers=json.loads((case/'analysis/dsp-container-data/containers.json').read_text())
 assert len(containers)==6,len(containers)
 verified_containers=0
@@ -23,15 +35,22 @@ for r in containers:
   b=fp.read_bytes();assert digest(b)==r['sha256'],r['path']
   h=r['imh_offset'];s=r['payload_file_offset'];assert hashlib.sha256(b[s:s+r['payload_size']]).digest()==b[h+0xa0:h+0xc0]
   verified_containers+=1
+scatter_total=0;scatter_local=0
 for core in ['cp','l1c']:
  d=case/'analysis/cores'/f'{core}_scatter'
  for r in json.loads((d/'manifest.json').read_text()):
   if 'file' in r:
-   b=(d/r['file']).read_bytes();assert len(b)==r['length'] and digest(b)==r['sha256'],r
+   assert re.fullmatch(r'[0-9a-f]{64}',r['sha256']) and r['length']>0,r
+   scatter_total+=1
+   fp=d/r['file']
+   if fp.is_file():
+    b=fp.read_bytes();assert len(b)==r['length'] and digest(b)==r['sha256'],r
+    scatter_local+=1
 links=0;paths=[]
 for f in root.rglob('*'):
  rel=f.relative_to(root)
- if any(x in {'.git','.export-local','__pycache__'} for x in rel.parts):continue
+ if any(x in {'.git','.export-local','__pycache__','_snapshots'} for x in rel.parts):continue
+ if f.suffix in {'.bin','.img','.gz'} or f.name.endswith('.tar.gz.sha256'):continue
  if not f.is_file():continue
  assert not f.is_symlink(),f
  assert f.suffix not in {'.gpr','.pyc'} and not any(x.endswith('.rep') for x in rel.parts),f
@@ -56,9 +75,9 @@ for src in sources:assert b''.join((root/r['part']).read_bytes() for r in parts 
 rows=list(csv.DictReader((case/'analysis/functions.csv').open()));assert len(rows)==152
 for r in rows:assert int(r['地址'],16)%2==0 and int(r['装载VA'],16)%2==0,r
 em=json.loads((case/'analysis/dsp-followup/writers/write-emulation.json').read_text())
-print('PASS stable source mappings:',count)
-print('PASS RAM length+SHA256: 9; container metadata: 6 (stock .img excluded from public repo; local verified:',verified_containers,')')
-print('PASS derived scatter output identities; function baseline 152 entries')
+print('PASS stable source mappings:',count,'(local ignored bins verified:',local_mapped_bins,')')
+print(f'PASS RAM metadata: {ram_total} (local verified: {ram_local}); container metadata: 6 (local verified: {verified_containers})')
+print(f'PASS derived scatter metadata: {scatter_total} (local verified: {scatter_local}); function baseline 152 entries')
 print('PASS local Markdown links:',links,'; text shards:',len(parts),'from',len(sources),'large files')
 print('PASS database/cache/symlink/oversize exclusions and credential-pattern scan:',len(paths),'files')
 print('NOTE: no hardware execution or DMA simulation; DSP actual writer/ISA still unresolved')

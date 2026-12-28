@@ -23,8 +23,8 @@
 - `CONTRIBUTING.md`：中英双语贡献指南与 `OQ-01..OQ-14` 社区协作课题。
 - `.github/workflows/ci.yml`：CI 自动校验（完整性、洁净室规则、SVD XML、YAML/生成物零漂移与 C99 `-Werror` 编译单测）。
 - `LICENSE` / `NOTICE` / `CREDITS.md`：MIT 协议、许可范围与无未公开文档声明、以及上游开源项目与作者致谢。
-- `cases/g3-s2-20261207/`：本机样本及证据快照，保留case内部相对结构（RAM 转储与派生二进制不在 MIT 授权范围内，见 `NOTICE`）。
-- `_snapshots/`（**已从公开仓库移除**）：原六个库存原厂 `IM*H` 容器已移出公开分发，仅保留 SHA-256 清单于 `materials/INDEX.md` 和 `cases/g3-s2-20261207/analysis/dsp-container-data/containers.json`。
+- `cases/g3-s2-20261207/`：本机样本证据与分析文本；其中 `artifacts/**/*.bin` 与 `*_scatter/*.bin` 二进制已通过 `.gitignore` 排除出公开 Git（仅作者本地保留离线复核副本，仓库保留 SHA-256 清单）。
+- `_snapshots/` 与 `sources/**/*.tar.gz`（**`.gitignore` 本地保留、公开 Git 已排除**）：六个库存原厂 `IM*H` 容器及第三方源码归档仅作者本地留存，公开仓库仅保留 SHA-256 清单与原创审计报告。
 - `materials/`：SHA-256、原工作区路径→仓库路径、文本分片索引、排除说明。
 - `sessions/`：发布与研究交接、失败尝试和修订依据。
 - `sources/community.md`：社区PR/fork/分支固定清单、版本冲突及逐主题对照；覆盖缺口明确登记。

@@ -6,3 +6,10 @@ __pycache__/
 *.lock
 *.ulock
 .DS_Store
+
+# Local-only proprietary firmware / RAM dumps and third-party source archives (excluded from public Git)
+_snapshots/
+sources/**/*.tar.gz
+sources/**/*.tar.gz.sha256
+cases/**/artifacts/**/*.bin
+cases/**/*_scatter/*.bin

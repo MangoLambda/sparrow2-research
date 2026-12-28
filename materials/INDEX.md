@@ -6,19 +6,19 @@
 
 ## 样本与版本
 
-RAM清单版本：`e3t_zv902 / 10.00.59.40`。下表原始bin无变换；九段总2,080,764 B。
+RAM清单版本：`e3t_zv902 / 10.00.59.40`。下表原始bin无变换；九段总2,080,764 B（本地保留，已通过 `.gitignore` 从公开 Git 排除，仅保留哈希与清单，详见 [NOTICE](../NOTICE)）。
 
 | 样本 | 装载VA | 长度 | SHA-256 |
 |---|---|---|---|
-| [lk_bllk](../cases/g3-s2-20261207/artifacts/g3_s2_final/lk_bllk.bin) | 0x61100000 | 87088 | `8896cacb4d65c8604f14b51e4893054117dbc236f1690a8c71efc6ff90e96ce2` |
-| [lk_blfa](../cases/g3-s2-20261207/artifacts/g3_s2_final/lk_blfa.bin) | 0x57000 | 128 | `06721d2d9b5e8c8986d9c2c65f2a4e238f0ec61e26fce386f633d5119a52be12` |
-| [ap_bllk](../cases/g3-s2-20261207/artifacts/g3_s2_final/ap_bllk.bin) | 0x400 | 326048 | `27596243cca71a0ed1b17208ad5eb2f67a7fce37beebe4526ef78aa3a922d78f` |
-| [cp_bllk](../cases/g3-s2-20261207/artifacts/g3_s2_final/cp_bllk.bin) | 0x70000000 | 524288 | `ffc573f0c4b8f229c9a342c8e036bc8c13df2e578fc3511921314c2c201708a1` |
-| [cp_seg1](../cases/g3-s2-20261207/artifacts/g3_s2_final/cp_seg1.bin) | 0x73078000 | 32768 | `2273fee1bc6435270e43ad454c0213f70f4ce5aa5077f6c1b4f6255b1cb9c542` |
-| [l1c_bllk](../cases/g3-s2-20261207/artifacts/g3_s2_final/l1c_bllk.bin) | 0x71000000 | 524288 | `23dc6bd13ff201373b5bbd693785eca8459eebdf29fea8bd82b373bd3f24c517` |
-| [l1c_seg1](../cases/g3-s2-20261207/artifacts/g3_s2_final/l1c_seg1.bin) | 0x73018000 | 295168 | `006682f47bd8a2f95d2ca72ce9791f9dd4d8e99065654e6f878761d5d47acc04` |
-| [dsp_bllk](../cases/g3-s2-20261207/artifacts/g3_s2_final/dsp_bllk.bin) | 0x73200000 | 244800 | `0c9b3ed130844ee68fef72bad14e250dc60fc906bfb642fa626ba60ed5e7903d` |
-| [scp_blm0](../cases/g3-s2-20261207/artifacts/g3_s2_final/scp_blm0.bin) | 0x62000000 | 46188 | `a2f2029810bd13cb8d537fb260cc982769530b3de292f2d79db09bdd3ad3a9cc` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/lk_bllk.bin` | 0x61100000 | 87088 | `8896cacb4d65c8604f14b51e4893054117dbc236f1690a8c71efc6ff90e96ce2` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/lk_blfa.bin` | 0x57000 | 128 | `06721d2d9b5e8c8986d9c2c65f2a4e238f0ec61e26fce386f633d5119a52be12` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/ap_bllk.bin` | 0x400 | 326048 | `27596243cca71a0ed1b17208ad5eb2f67a7fce37beebe4526ef78aa3a922d78f` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/cp_bllk.bin` | 0x70000000 | 524288 | `ffc573f0c4b8f229c9a342c8e036bc8c13df2e578fc3511921314c2c201708a1` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/cp_seg1.bin` | 0x73078000 | 32768 | `2273fee1bc6435270e43ad454c0213f70f4ce5aa5077f6c1b4f6255b1cb9c542` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/l1c_bllk.bin` | 0x71000000 | 524288 | `23dc6bd13ff201373b5bbd693785eca8459eebdf29fea8bd82b373bd3f24c517` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/l1c_seg1.bin` | 0x73018000 | 295168 | `006682f47bd8a2f95d2ca72ce9791f9dd4d8e99065654e6f878761d5d47acc04` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/dsp_bllk.bin` | 0x73200000 | 244800 | `0c9b3ed130844ee68fef72bad14e250dc60fc906bfb642fa626ba60ed5e7903d` |
+| `cases/g3-s2-20261207/artifacts/g3_s2_final/scp_blm0.bin` | 0x62000000 | 46188 | `a2f2029810bd13cb8d537fb260cc982769530b3de292f2d79db09bdd3ad3a9cc` |
 
 [manifest.json](../cases/g3-s2-20261207/artifacts/g3_s2_final/manifest.json) 自身SHA256=`94b13c7e1943266e1df38edbffbfe649f538931cf106ec357415a283510f0a75`；无独立外部期望值。
 

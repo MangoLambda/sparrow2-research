@@ -8,8 +8,8 @@
 
 | 对象 | 仓库文件 | 长度 | SHA-256 |
 |---|---|---:|---|
-| L1C 主块 B | [l1c_bllk.bin](../../artifacts/g3_s2_final/l1c_bllk.bin) | 524288 | `23dc6bd13ff201373b5bbd693785eca8459eebdf29fea8bd82b373bd3f24c517` |
-| L1C 第二块 S | [l1c_seg1.bin](../../artifacts/g3_s2_final/l1c_seg1.bin) | 295168 | `006682f47bd8a2f95d2ca72ce9791f9dd4d8e99065654e6f878761d5d47acc04` |
+| L1C 主块 B | `cases/g3-s2-20261207/artifacts/g3_s2_final/l1c_bllk.bin` | 524288 | `23dc6bd13ff201373b5bbd693785eca8459eebdf29fea8bd82b373bd3f24c517` |
+| L1C 第二块 S | `cases/g3-s2-20261207/artifacts/g3_s2_final/l1c_seg1.bin` | 295168 | `006682f47bd8a2f95d2ca72ce9791f9dd4d8e99065654e6f878761d5d47acc04` |
 
 B 的 local VA 为文件偏移，对应转储 load VA=`0x71000000+offset`；S 的 local/load VA 均为 `0x73018000+offset`。这只是代码/转储视图关联，不新增硬件总线别名结论。代码检查限制在有效 chunk：B `<0x4ec44`、S `<0x480f8`。静态初始化结构来自已入库 scatter 派生数据，不能当成现场 RAM。
 

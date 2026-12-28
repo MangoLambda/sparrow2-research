@@ -24,9 +24,7 @@ All register names, addresses, bitfields, memory layouts, and formulas in this r
 ## 3. Third-Party Files & Excluded Artifacts
 
 - `cases/g3-s2-20261207/repo/OpenDJI/sdr/sparrow2_lk_dump.py` originates from [`LAP87/OpenDJI`](https://github.com/LAP87/OpenDJI) and retains its upstream **MIT License**.
-- Stock vendor firmware container images previously placed under `_snapshots/` have been **removed** from public redistribution; only SHA-256 metadata and container header offsets remain in `materials/INDEX.md` and `cases/g3-s2-20261207/analysis/dsp-container-data/containers.json`.
-- Third-party source audit tarballs previously placed under `sources/2026-12-08/` (including archives containing MIT / GPL-3.0-or-later source snapshots) have been **removed** from public redistribution; only original audit notes (`REPORT.md`), inventories, and upstream commit references remain.
-- Device RAM dump artifacts under `cases/g3-s2-20261207/artifacts/` and derived scatter outputs under `cases/g3-s2-20261207/analysis/cores/*_scatter/` are retained solely as offline reproducibility fixtures and are **excluded from the MIT License grant**.
+- Stock vendor firmware container images (`_snapshots/`), third-party source audit tarballs (`sources/**/*.tar.gz` and `.sha256`), and device RAM/scatter binary dumps (`cases/**/artifacts/**/*.bin`, `cases/**/*_scatter/*.bin`) are all **excluded from public Git tracking via `.gitignore`** (retained locally only for offline verification). Only clean-room text, YAML, SVD, C99 headers, scripts, and SHA-256 manifests are distributed in this repository.
 - No rights to any third-party proprietary firmware, binaries, or trademarks are granted. Trademarks belong to their respective owners.
 
 ---
@@ -35,4 +33,4 @@ All register names, addresses, bitfields, memory layouts, and formulas in this r
 
 - [`LICENSE`](LICENSE) 中的 **MIT 协议**覆盖本仓库内全部原创洁净室文档、YAML 真相源、`svd/sparrow2.svd`、`include/sparrow2/*.h`、`firmware-matrix/`、`tools/` 及原创分析脚本与笔记。
 - 仓库内全部寄存器名称、地址、位域与公式均来自：(1) 本机 `01.00.1300` / `10.00.59.40` 硬件实测；(2) 该本机明文 RAM 快照的静态反汇编；(3) 已在 [`CREDITS.md`](CREDITS.md) 和 YAML `provenance` 中明确署名的公开开源社区仓库。**不包含任何未公开原厂内部文档。**
-- `_snapshots/` 原厂固件镜像与 `sources/2026-12-08/` 第三方源码审计压缩包均已移出公开仓库，仅保留 SHA-256 清单、容器元数据与原创审计文字；`cases/` 下的 RAM 转储与派生二进制仅作离线复现夹具，不在 MIT 授权范围内。
+- `_snapshots/` 原厂固件镜像、`sources/**/*.tar.gz`（含 `.sha256`）第三方源码审计压缩包，以及 `cases/**/artifacts/**/*.bin`、`cases/**/*_scatter/*.bin` 设备 RAM/派生二进制均已通过 `.gitignore` 排除出公开 Git（仅保留 SHA-256 清单与本地离线复核副本）。
