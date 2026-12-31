@@ -38,6 +38,10 @@
 - **Phase 17（W52 社区新实证洁净室同步：`0x48058000` 片上 AFE、`122.88 MHz` 基带时钟、宽带 RF/RFC 门控与 CEVA-XC DSP 规格）合入（[Phase 17 交接](sessions/2026-12-22-phase17-w52-afe-rfc-dsp-cleanroom-sync.md)）**：
   - 经 `01.00.1300` 明文交叉验证并洁净室吸收：`0x48058000` 闭合为片上 AFE（247 MHz PLL / 4× RX ADC / 4× TX DAC），`0x40004028` 闭合为 `PMU_AFE_HANDSHAKE`，统一基带时钟 `122.88 MHz`（`122880` ticks/ms），`0x0002127F` 宽带 LPF 锚点与 `0x733F0D9C=0x00003E92`（L1OS Task 0，与 `1600` 逐字节同址）。
   - 新增 [dsp-ceva-xc.yaml](docs/registers/dsp-ceva-xc.yaml) 与生成头文件 [s2_dsp_cevaxc.h](include/sparrow2/s2_dsp_cevaxc.h)（含 RFC `0x3xxxxxxx` 门控字宏与 CPM PDMA/DDMA），并更新 `svd/sparrow2.svd` 与 CI 断言。
+- **Phase 18（多硬件平台矩阵与 `01.00.1300` 核验补齐）**：
+  - 独立反汇编复核 `lk_bllk` (`0x6110018c` / `0x611017e0..0x6110183c`) 补齐 **`SYSREG 0x48040038/3C → SARADC 0x480460D8[19:16]`** 出厂校准流、CP `624 MHz` (`0x40004114[7:4]`)、`DSP_PLL 819 MHz` (`0x40004020`) 与 `TXBRP_TOP (0x520B0000)` 社区别名（交叉参考 `OpenOFDM/tinkerglass-mod-fpvos PR #23`，零 AGPL 代码拷贝）。
+  - 复核 `l1c_bllk 0x352a4..0x352ae` / `0x3573c(mode)` 明确 `[r6+0x1C]` 为软件 `cfg` 结构体 ADC 频率三档（`247 / 123.5 / 61.75 MHz`），与硬件 MMIO `0x5204101C` 实时计数器消歧义。
+  - 新增多平台矩阵 [firmware-matrix/platforms.yaml](firmware-matrix/platforms.yaml)，整合 Goggles 3 (`zv902`)、Goggles N3 (`zv300`)、O4 天空端 (`za5305` / `za530_pro` / `za530_lite` / `wa520` / `wa521` / `wa530` 纯元数据与 `SDRH` 哈希对照) 及 RC Plus 2 (`rc701`, 模块 `1400`, `S2  `, `ag801/ea230/pm440/wa345`)，并明确排除 Pigeon (`zv900/zv901`) 与 Goggles V2。
 
 ## 仍然未决
 

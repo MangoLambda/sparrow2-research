@@ -242,7 +242,7 @@ peripherals:
         offset: 0x20
         access: read-write
         reset_value: 0x8524203F
-        description: DSP PLL control (bit24 enable, bit31 lock)
+        description: "DSP PLL control (bit24 enable, bit31 lock; [11:0]=0x3F=63 -> 63*26/2 = 819 MHz; [own_disasm_g3_1300 + ref: OpenOFDM/tinkerglass-mod-fpvos PR #23])"
       - name: PLL3_L1C_CTRL
         offset: 0x28
         access: read-write
@@ -282,7 +282,7 @@ peripherals:
       - name: CORE_DIV_4114
         offset: 0x114
         access: read-write
-        description: Four-nibble core clock selector ([3:0]=AP,[7:4]=CP,[11:8]=L1C,[15:12]=DSP)
+        description: "Four-nibble core clock selector ([3:0]=AP,[7:4]=CP,[11:8]=L1C,[15:12]=DSP; 0x2222->0x1112, CP [7:4]=1 gives stock 1248/2 = 624 MHz; [own_disasm_g3_1300 + ref: OpenOFDM/tinkerglass-mod-fpvos PR #23])"
       - name: L1C_DIV_4118
         offset: 0x118
         access: read-write
@@ -649,7 +649,7 @@ peripherals:
     group: PERIPH
     cores: [LK]
     evidence: static_verified
-    description: AP boot handoff control block
+    description: "AP boot handoff and SYSREG control block (hosts factory SARADC trim nibble at +0x38/+0x3C; [own_disasm_g3_1300 lk_bllk 0x6110018c/0x611017e0 + ref: OpenOFDM/tinkerglass-mod-fpvos PR #23])"
     registers:
       - name: LOCK_UNLOCK
         offset: 0x24
@@ -659,6 +659,14 @@ peripherals:
         offset: 0x28
         access: read-write
         description: Write 1 to release/commit AP chain handoff
+      - name: SYSREG_TRIM_DATA
+        offset: 0x38
+        access: read-only
+        description: "Factory SARADC trim data ([15:12] trim nibble, used when SYSREG+0x3C bit25 is set; [own_disasm_g3_1300 lk_bllk 0x611017e0..0x611017f4])"
+      - name: SYSREG_TRIM_VALID
+        offset: 0x3C
+        access: read-only
+        description: "SYSREG flags (bit25 indicates valid factory SARADC trim nibble in +0x38[15:12]; [own_disasm_g3_1300 lk_bllk 0x6110018c..0x61100194])"
 
   - name: EFUSE
     base: 0x48043000
@@ -683,7 +691,7 @@ peripherals:
     group: PERIPH
     cores: [LK, AP]
     evidence: static_verified
-    description: 17-channel 10-bit Auxiliary ADC (AP descriptor IRQ 58, polled in init)
+    description: "17-channel 10-bit Auxiliary ADC / SARADC (AP descriptor IRQ 58, polled in init; external PA NTC + internal TSEN channels cross-ref OpenOFDM/tinkerglass-mod-fpvos PR #23)"
     interrupts:
       - name: AP_AADC
         value: 58
@@ -701,6 +709,10 @@ peripherals:
         offset: 0x84
         access: read-write
         description: Select channels 12..16
+      - name: TRIM_CFG_D8
+        offset: 0xD8
+        access: read-write
+        description: "SARADC calibration trim register (bits[19:16] loaded by LK 0x611017fc..0x6110183c from SYSREG+0x38[15:12] if SYSREG+0x3C[25]==1, else default 8; [own_disasm_g3_1300 + ref: OpenOFDM/tinkerglass-mod-fpvos PR #23])"
 
   - name: AP_WDT
     base: 0x48050000
@@ -1518,7 +1530,7 @@ peripherals:
     group: RF_DFE
     cores: [L1C]
     evidence: hardware_measured
-    description: "RXDFE channel 0 (channels 1..3 at 0x52042000..44000; desc[+0x18].bit3 enables ChFIR bypass [ref: OpenOFDM/earlynerd via fpvdangy]; desc[+0x18][12:6] 7-stage decimation mask 0x7E=7.68M/0x7C=15.36M/0x78=30.72M/0x70=61.44M (ADC>=200MHz), desc[+0x80] resampler step, desc[+0x8C][5:0]=64/(122.88M/fs)-1 (0x03=7.68M, 0x07=15.36M, 0x0F=30.72M, 0x1F=61.44M) [own_disasm_g3_1300 l1c_bllk 0x15810])"
+    description: "RXDFE channel 0 (channels 1..3 at 0x52042000..44000; desc[+0x18].bit3 enables ChFIR bypass [ref: OpenOFDM/earlynerd via fpvdangy]; desc[+0x18][12:6] 7-stage decimation mask 0x7E=7.68M/0x7C=15.36M/0x78=30.72M/0x70=61.44M (ADC>=200MHz), desc[+0x80] resampler step, desc[+0x8C][5:0]=64/(122.88M/fs)-1 (0x03=7.68M, 0x07=15.36M, 0x0F=30.72M, 0x1F=61.44M) [own_disasm_g3_1300 l1c_bllk 0x15810]; note l1c_bllk 0x3573c populates software DTCM cfg[+0x1C] at 0x352ae with 247/123.5/61.75 MHz — do NOT confuse with hardware MMIO 0x5204101C live counter)"
     registers:
       - name: LIVE_CNT_18
         offset: 0x18
@@ -1527,7 +1539,7 @@ peripherals:
       - name: LIVE_CNT_1C
         offset: 0x1C
         access: read-only
-        description: Live baseband/sample counter B
+        description: "Live baseband/sample counter B (hardware MMIO, observed 0x00005E78 in G3 1300 Probe-8; NOT the L1C software cfg[+0x1C] adc_clk_hz field)"
       - name: PWR_CTL_38
         offset: 0x38
         access: read-write
@@ -1653,7 +1665,7 @@ peripherals:
     group: RF_DFE
     cores: [L1C]
     evidence: static_verified
-    description: TXDFE upstream OFDM symbol streamer / command instance 1 (unused when dma_en=1; L1C IRQ 0xBB = 187)
+    description: "TXDFE upstream OFDM symbol streamer / command instance 1 (community alias TXBRP_TOP 0x520B0000..0x520B0FFF, confirmed in G3 and N3 TX bring-up; unused when dma_en=1; L1C IRQ 0xBB = 187; [own_disasm_g3_1300 + ref: OpenOFDM/tinkerglass-mod-fpvos PR #23])"
     interrupts:
       - name: L1C_TXDFE1
         value: 187

@@ -19,7 +19,7 @@
 
 - `docs/`：Sparrow2 通用 SoC 净室硬件架构参考手册与 OQ-01~OQ-14 未决项路线图（`[docs/README.md](docs/README.md)`），单一真相源 YAML 位于 `docs/registers/`。
 - `svd/` & `include/sparrow2/`：由 `tools/gen_hw_defs.py` 自动生成的 ARM CMSIS-SVD v1.3 (`svd/sparrow2.svd`，可直接导入 Ghidra/IDA) 与零依赖 C99 头文件 (`include/sparrow2/sparrow2.h`)。
-- `firmware-matrix/`：跨固件/跨机型符号与硬件锚点对照表（含 `01.00.1300 <-> 01.00.1600`）。
+- `firmware-matrix/`：跨固件/跨机型符号与硬件平台对照表（[`g3-1300-vs-1600.yaml`](firmware-matrix/g3-1300-vs-1600.yaml) 与多平台总表 [`platforms.yaml`](firmware-matrix/platforms.yaml)，覆盖 G3 / N3 / O4 天空端 / RC Plus 2）。
 - `CONTRIBUTING.md`：中英双语贡献指南与 `OQ-01..OQ-14` 社区协作课题。
 - `.github/workflows/ci.yml`：CI 自动校验（完整性、洁净室规则、SVD XML、YAML/生成物零漂移与 C99 `-Werror` 编译单测）。
 - `LICENSE` / `NOTICE` / `CREDITS.md`：MIT 协议、许可范围与无未公开文档声明、以及上游开源项目与作者致谢。

@@ -1,0 +1,183 @@
+# Sparrow2 (S2) 多硬件平台与固件架构矩阵 / Multi-Platform Hardware & Firmware Matrix
+# Clean metadata only: NO proprietary firmware payloads, NO keys, NO exploit scripts.
+# Provenance tags follow CREDITS.md:
+#   - own_hw_probe_g3_1300: measured directly on Goggles 3 (01.00.1300)
+#   - own_disasm_g3_1300: static disassembly of Goggles 3 01.00.1300 plaintext RAM
+#   - own_metadata_inspection: SHA-256 / size / header inspection of local/NAS firmware containers
+#   - ref: <project>: cross-referenced public open-source documentation
+
+schema_version: 1
+soc_family: Sparrow2 (S2)
+updated: "2026-12-31"
+
+sparrow2_platforms:
+  - id: goggles-3
+    product_code: zv902
+    role: RX-primary goggle (uplink TX capable)
+    rf_topology: "4 antennas, dual RFIC (SPI ports 0 & 1; AJU2449-class)"
+    soc_core_layout: "5-core (AP, CP, L1C, SCP, CEVA-X/XC DSP)"
+    firmware_baselines:
+      - version: "01.00.1300"
+        s2_bundle_version: "10.00.59.40"
+        outer_2805_container: plaintext_zip
+        provenance: [own_hw_probe_g3_1300, own_disasm_g3_1300]
+      - version: "01.00.1400"
+        outer_2805_container: plaintext_zip
+        provenance: [own_metadata_inspection]
+      - version: "01.00.1500"
+        outer_2805_container: UFIE_encrypted
+        provenance: [own_metadata_inspection]
+      - version: "01.00.1600"
+        outer_2805_container: UFIE_encrypted
+        sha256_prefix: "7038f082f0d7"
+        notes: "Active community baseline for analog/fpvOS mods; symbol anchors tracked in g3-1300-vs-1600.yaml"
+        provenance: [own_metadata_inspection, "ref: tinkerglass-org/tinkerglass-mod-analog PR #84"]
+    notes: "Reference baseline for docs/registers/*.yaml, svd/sparrow2.svd, and include/sparrow2/*.h."
+
+  - id: goggles-n3
+    product_code: zv300
+    role: RX-primary goggle (uplink TX capable)
+    rf_topology: "4 antennas, dual RFIC (SPI port 0 carries antennas 2 & 3, inverted vs G3)"
+    soc_core_layout: "5-core (AP, CP, L1C, SCP, CEVA-X/XC DSP)"
+    firmware_baselines:
+      - version: "01.00.0900"
+        notes: "Community L1C map verified; enforcing boot path"
+        provenance: ["ref: OpenOFDM/openofdm docs/N3-L1C-MAP.md"]
+      - version: "01.00.1500"
+        notes: "Supported by tinkerglass PR #358 (runtime init-loaded SELinux policy)"
+        provenance: ["ref: tinkerglass-org/tinkerglass PR #358"]
+    board_deltas_vs_g3:
+      - "SPI port 0 antenna pair: antennas 2 & 3 (gain.rf_chip_first = 1)"
+      - "RFIC Bank 6 reg 0x41: 0x02 | (t1 << 3) (G3 uses 0x04 | (t1 << 3))"
+      - "RF GPIO/FEM (0x5200C814): pins 8,9,11,12,14,15 (0x4B ON / 0xD8 bypassed); 0x5200C818 pins 16 low / 17 high (0x02)"
+      - "RF chip reset: GPIO pins 37 & 38; ADC PLL 247 MHz, RF synth formula, gain table, RXDFE/TXDFE/DUMP blocks shared with G3"
+      - "TXBRP_TOP (0x520B0000..0x520B0FFF) tested in N3 TX bring-up"
+    provenance:
+      - "ref: OpenOFDM/openofdm docs/N3-L1C-MAP.md"
+      - "ref: OpenOFDM/tinkerglass-mod-fpvos PR #23"
+
+  - id: o4-air-units-and-consumer-airframes
+    product_code: "za5305 (O4 Air Unit Pro package) + bundled Sparrow2 airframe profiles"
+    role: TX-primary air unit / drone modem
+    soc_core_layout: "5-core IM*H images (ap/cp/dsp/l1c/scp) + SDRH (0x48524453, ver 0xFE) calibration tables"
+    shared_sdrh_tables:
+      rf_nvram_bin:
+        size_bytes: 10336
+        sha256_prefix: "c9e59a112d25"
+        note: "Identical factory table across all 5 airframe profiles and G3 /vendor/.../wm1695/rf_nvram.bin"
+      share_info_bin:
+        size_bytes: 80
+        sha256_prefix: "15b4f6d6b296"
+        note: "Identical across all 5 airframe profiles and G3 /cali/sdr/nvram/share_info.bin"
+      cp_nvram_bin:
+        size_bytes: 1120
+        sha256_prefix: "04993c92ed3c"
+        note: "Identical factory baseline across all 5 airframe profiles (runtime file rewritten on device)"
+    profiles:
+      - name: za530_pro
+        ap_size: 326048
+        ap_sha256_12: "59c3ef0eca02"
+        cp_size: 440960
+        cp_sha256_12: "7bb2ac6a146c"
+        dsp_size: 245408
+        dsp_sha256_12: "3ada623ab039"
+        l1c_size: 618464
+        l1c_sha256_12: "058d40589850"
+        scp_size: 46816
+        scp_sha256_12: "baca472522e1"
+        pwr_size: 123248
+        pwr_sha256_12: "0ebf50c67554"
+        ipc_size: 864
+        ipc_sha256_12: "525f185084fd"
+      - name: za530_lite
+        ap_size: 326048
+        ap_sha256_12: "d5b5f036b37f"
+        cp_size: 440960
+        cp_sha256_12: "36d0243a4733"
+        dsp_size: 245408
+        dsp_sha256_12: "656047729cee"
+        l1c_size: 618464
+        l1c_sha256_12: "82c3069df54b"
+        scp_size: 46816
+        scp_sha256_12: "d2326c56b29a"
+        pwr_size: 123248
+        pwr_sha256_12: "0ebf50c67554"
+        ipc_size: 864
+        ipc_sha256_12: "525f185084fd"
+      - name: wa520
+        ap_size: 265792
+        ap_sha256_12: "0c761717561a"
+        cp_size: 442336
+        cp_sha256_12: "a49d033960a4"
+        dsp_size: 358432
+        dsp_sha256_12: "d6a8ffe762e4"
+        l1c_size: 542304
+        l1c_sha256_12: "18d204f0c487"
+        scp_size: 58176
+        scp_sha256_12: "3ccf05dbb7a2"
+        pwr_size: 123248
+        pwr_sha256_12: "0ebf50c67554"
+        ipc_size: 864
+        ipc_sha256_12: "525f185084fd"
+      - name: wa521
+        ap_size: 306272
+        ap_sha256_12: "0f6c4e555578"
+        cp_size: 422784
+        cp_sha256_12: "c74ab7bf8634"
+        dsp_size: 359616
+        dsp_sha256_12: "ec66bc51d04a"
+        l1c_size: 589888
+        l1c_sha256_12: "85eb642b4792"
+        scp_size: 58176
+        scp_sha256_12: "79aeca30de73"
+        pwr_size: 123248
+        pwr_sha256_12: "e23b9980a5d4"
+        ipc_size: 864
+        ipc_sha256_12: "525f185084fd"
+      - name: wa530
+        ap_size: 317536
+        ap_sha256_12: "7036d2d1d90b"
+        cp_size: 513856
+        cp_sha256_12: "eecf1c0fec02"
+        dsp_size: 255648
+        dsp_sha256_12: "161778323930"
+        l1c_size: 644800
+        l1c_sha256_12: "eff54b125bea"
+        scp_size: 58176
+        scp_sha256_12: "25877039faa3"
+        pwr_size: 123248
+        pwr_sha256_12: "014516e6facc"
+        ipc_size: 816
+        ipc_sha256_12: "80a1b2a88392"
+    structural_notes:
+      - "All 5 profiles share identical rf_nvram.bin, share_info.bin, and factory cp_nvram.bin; pwr.bin differentiates wa521/wa530 vs za530_*/wa520 (note G3 wm1695/pwr.bin differs: 3b64346e821d)."
+      - "scp.img splits cleanly into two size tiers: 46,816 B (za530_pro / za530_lite) vs 58,176 B (wa520 / wa521 / wa530 — note OpenOFDM/tinkerglass-mod-fpvos PR #23 flags >52,000 B legacy ACPU scp.img)."
+      - "ipc.bin is 864 B on 4 profiles and 816 B on wa530."
+      - "Outer za5305 container tested: V01.00.0500 (module 0802 v10.00.16.11)."
+    provenance: [own_metadata_inspection]
+
+  - id: rc-plus-2
+    product_code: rc701
+    module_id: "1400"
+    chip_code: "S2  "
+    role: Enterprise RC controller SDR module
+    soc_core_layout: "5-core IM*H images (ap/cp/dsp/l1c/scp) + SDRH tables packaged as gzip+ustar adaptive multi-airframe bundle"
+    firmware_baselines:
+      - version: "v10.03.01.24"
+        package: "OTA-01.11.01.14"
+        size_bytes: 8379808
+        bundled_airframe_profiles: [ag801, ea230, pm440, wa345]
+        notes: "No consumer O4 airframe subdirectory bundled; outer 1400 payload uses gzip+ustar."
+      - version: "v08.01.00.06"
+        package: "T60-00.39.01.02"
+        size_bytes: 3696704
+    provenance: [own_metadata_inspection]
+
+out_of_scope_non_sparrow2:
+  - product: "DJI Goggles 2 / Integra"
+    product_codes: [zv900, zv901]
+    chip_family: "Pigeon (S1 predecessor)"
+    reason: "Different register map and DSP architecture; tracked in LAP87/OpenDJI. Do not merge into sparrow2.svd."
+  - product: "DJI Goggles V2"
+    chip_family: "Pre-Sparrow2 SDR"
+    reason: "Different radio SoC; do not merge into sparrow2.svd."
