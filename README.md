@@ -39,6 +39,12 @@ python3 tools/verify_export.py
 python3 tools/check_docs_cleanroom.py
 ```
 
+可选：[OQ-01 的 N3 向量装载对照](sources/n3-load-step.md)使用本地保存的公开测量表，脚本只读文件，无需固件或设备。
+
+```sh
+python3 tools/check_n3_load_step.py /path/to/receiver-trials.jsonl
+```
+
 进一步复算（安装相应依赖后，仍不得连接设备）：
 
 ```sh
